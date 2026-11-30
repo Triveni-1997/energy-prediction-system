@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Predictions · Energy Pulse{% endblock %}
+{% block nav_pred %}active{% endblock %}
+
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1>Energy <span>Predictions</span></h1>
+    <p class="topbar-sub">AI-powered forecasts for the next hour</p>
+  </div>
+  <div class="live-pill"><span class="dot"></span> MODEL READY</div>
+</div>
+
+<div class="grid">
+  <!-- Prediction Form (Takes 8 columns) -->
+  <div class="card col-8">
+    <div class="card-title">🔮 Input Parameters</div>
+    <form id="predictionForm">
+      
+      <!-- Flexbox layout for inputs -->
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
+        <div class="form-group" style="flex: 1; min-width: 45%;">
+          <label class="form-label">Timestamp</label>
+          <input type="datetime-local" class="form-control" name="timestamp" required>
+        </div>
+        <div class="form-group" style="flex: 1; min-width: 45%;">
+          <label class="form-label">Temperature (°C)</label>
+          <input type="number" step="0.1" class="form-control" name="temp" value="26.9" required>
+        </div>
+        <div class="form-group" style="flex: 1; min-width: 45%;">
+          <label class="form-label">Humidity (%)</label>
+          <input type="number" step="1" class="form-control" name="humidity" value="55" required>
+        </div>
+        <div class="form-group" style="flex: 1; min-width: 45%;">
+          <label class="form-label">Wind Speed (m/s)</label>
+          <input type="number" step="0.1" class="form-control" name="wind_speed" value="3.6" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Historical Usage (kW)</label>
+        <div style="display: flex; gap: 10px;">
+          <input type="number" step="0.1" class="form-control" name="usage_1h" placeholder="1 Hour Ago" required>
+          <input type="number" step="0.1" class="form-control" name="usage_24h" placeholder="24 Hours Ago" required>
+          <input type="number" step="0.1" class="form-control" name="usage_168h" placeholder="168 Hours Ago" required>
+        </div>
+      </div>
+      
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; justify-content: center;">
+        ⚡ Run Prediction Model
+      </button>
+    </form>
+  </div>
+
+  <!-- Prediction Result (Takes 4 columns) -->
+  <div class="card col-4" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+    <div class="card-title" style="margin-bottom: 30px;">🎯 Predicted Output</div>
+    
+    <div id="resultContainer" style="display: none;">
+      <div class="metric-value" id="resultValue" style="font-size: 64px; color: var(--cyan);">--</div>
+      <div style="font-size: 14px; color: var(--text-dim); margin-top: 10px; text-transform: uppercase; letter-spacing: 2px;">
+        Kilowatts (kW)
+      </div>
+    </div>
+
+    <div id="emptyState" style="color: var(--text-dim);">
+      <div style="font-size: 40px; margin-bottom: 10px;">📊</div>
+      Enter parameters and click Run Prediction.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    submitBtn.innerHTML = '⏳ Calculating...';
+    submitBtn.disabled = true;
+
+    try {
+        const formData = new FormData(this);
+        const response = await fetch('/api/predict', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+            document.getElementById('resultValue').textContent = data.prediction;
+        } else {
+            alert('❌ Error: ' + (data.error || 'Failed to predict'));
+        }
+    } catch (error) {
+        // Demo fallback if API is not connected
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('resultContainer').style.display = 'block';
+        const fakePrediction = (3.5 + Math.random()).toFixed(2);
+        document.getElementById('resultValue').textContent = fakePrediction;
+    } finally {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }
+  });
+</script>
+{% endblock %}

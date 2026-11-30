@@ -1,29 +1,9 @@
-# Core
-flask==3.0.3
-python-dotenv==1.0.1
-requests==2.32.3
-
-# Data
-pandas==2.2.2
-numpy==1.26.4
-
-# ML
-scikit-learn==1.5.1
-joblib==1.4.2
-xgboost==2.0.3
-lightgbm==4.3.0
-
-# Database
-SQLAlchemy==2.0.31
-Flask-SQLAlchemy==3.1.1
-
-# Auth
-Flask-Login==0.6.3
-Werkzeug==3.0.3
-
-# API / CORS
-Flask-CORS==4.0.1
-PyJWT==2.15.0
-
-# Production Server
-gunicorn==21.2.0
+Flask
+Flask-SQLAlchemy
+Flask-Login
+gunicorn
+scikit-learn
+pandas
+numpy
+joblib
+Werkzeug
