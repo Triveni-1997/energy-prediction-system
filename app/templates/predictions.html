@@ -8,16 +8,12 @@
     <h1>Energy <span>Predictions</span></h1>
     <p class="topbar-sub">AI-powered forecasts for the next hour</p>
   </div>
-  <div class="live-pill"><span class="dot"></span> MODEL READY</div>
 </div>
 
 <div class="grid">
-  <!-- Prediction Form (Takes 8 columns) -->
   <div class="card col-8">
     <div class="card-title">🔮 Input Parameters</div>
     <form id="predictionForm">
-      
-      <!-- Flexbox layout for inputs -->
       <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
         <div class="form-group" style="flex: 1; min-width: 45%;">
           <label class="form-label">Timestamp</label>
@@ -52,17 +48,12 @@
     </form>
   </div>
 
-  <!-- Prediction Result (Takes 4 columns) -->
   <div class="card col-4" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
     <div class="card-title" style="margin-bottom: 30px;">🎯 Predicted Output</div>
-    
     <div id="resultContainer" style="display: none;">
       <div class="metric-value" id="resultValue" style="font-size: 64px; color: var(--cyan);">--</div>
-      <div style="font-size: 14px; color: var(--text-dim); margin-top: 10px; text-transform: uppercase; letter-spacing: 2px;">
-        Kilowatts (kW)
-      </div>
+      <div style="font-size: 14px; color: var(--text-dim); margin-top: 10px; text-transform: uppercase;">Kilowatts (kW)</div>
     </div>
-
     <div id="emptyState" style="color: var(--text-dim);">
       <div style="font-size: 40px; margin-bottom: 10px;">📊</div>
       Enter parameters and click Run Prediction.
@@ -75,20 +66,13 @@
 <script>
   document.getElementById('predictionForm').addEventListener('submit', async function(e) {
     e.preventDefault();
-    
     const submitBtn = this.querySelector('button[type="submit"]');
-    const originalText = submitBtn.innerHTML;
-    
     submitBtn.innerHTML = '⏳ Calculating...';
     submitBtn.disabled = true;
 
     try {
         const formData = new FormData(this);
-        const response = await fetch('/api/predict', {
-            method: 'POST',
-            body: formData
-        });
-        
+        const response = await fetch('/api/predict', { method: 'POST', body: formData });
         const data = await response.json();
         
         if (response.ok) {
@@ -99,13 +83,9 @@
             alert('❌ Error: ' + (data.error || 'Failed to predict'));
         }
     } catch (error) {
-        // Demo fallback if API is not connected
-        document.getElementById('emptyState').style.display = 'none';
-        document.getElementById('resultContainer').style.display = 'block';
-        const fakePrediction = (3.5 + Math.random()).toFixed(2);
-        document.getElementById('resultValue').textContent = fakePrediction;
+        alert('❌ Network Error: Could not reach the server.');
     } finally {
-        submitBtn.innerHTML = originalText;
+        submitBtn.innerHTML = '⚡ Run Prediction Model';
         submitBtn.disabled = false;
     }
   });

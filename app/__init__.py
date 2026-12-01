@@ -27,7 +27,7 @@ def create_app():
     model_path = os.path.join(os.getcwd(), 'models_saved', 'energy_model.pkl')
     model = joblib.load(model_path) if os.path.exists(model_path) else None
 
-    # --- AUTH ROUTES ---
+    # --- AUTHENTICATION ---
     @app.route('/login', methods=['GET', 'POST'])
     def login():
         if current_user.is_authenticated:
@@ -65,7 +65,7 @@ def create_app():
         logout_user()
         return redirect(url_for('login'))
 
-    # --- PROTECTED PAGES ---
+    # --- PAGES ---
     @app.route("/")
     @app.route("/dashboard")
     @login_required
@@ -75,14 +75,10 @@ def create_app():
         latest_prediction = f"{latest_record.predicted_value} kW" if latest_record else "No data"
         dummy_weather = {"temp": 26.9, "humidity": 31, "wind_speed": 3.6, "description": "few clouds"}
         
-        # Notice: NO current_user passed here! Flask-Login handles it automatically.
         return render_template(
             "dashboard.html",
-            weather=dummy_weather, 
-            alerts=[], 
-            total_predictions=total_predictions,
-            active_alerts=0, 
-            latest_prediction=latest_prediction
+            weather=dummy_weather, alerts=[], total_predictions=total_predictions,
+            active_alerts=0, latest_prediction=latest_prediction
         )
 
     @app.route("/predictions")
@@ -95,15 +91,7 @@ def create_app():
         all_predictions = Prediction.query.order_by(Prediction.timestamp.desc()).all()
         return render_template("history.html", predictions=all_predictions)
 
-    @app.route("/alerts")
-    @login_required
-    def alerts(): return render_template("alerts.html")
-
-    @app.route("/settings")
-    @login_required
-    def settings(): return render_template("settings.html")
-
-    # --- PROTECTED APIS ---
+    # --- APIS ---
     @app.route('/api/weather')
     @login_required
     def api_weather():
