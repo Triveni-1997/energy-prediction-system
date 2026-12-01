@@ -91,6 +91,15 @@ def create_app():
         all_predictions = Prediction.query.order_by(Prediction.timestamp.desc()).all()
         return render_template("history.html", predictions=all_predictions)
 
+    # --- MISSING ROUTES ADDED HERE ---
+    @app.route("/alerts")
+    @login_required
+    def alerts(): return render_template("alerts.html")
+
+    @app.route("/settings")
+    @login_required
+    def settings(): return render_template("settings.html")
+
     # --- APIS ---
     @app.route('/api/weather')
     @login_required
