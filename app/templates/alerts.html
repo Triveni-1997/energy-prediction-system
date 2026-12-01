@@ -5,12 +5,44 @@
 {% block content %}
 <div class="topbar">
   <div>
-    <h1>Alerts</h1>
-    <p class="topbar-sub">System notifications and warnings</p>
+    <h1>System <span>Alerts</span></h1>
+    <p class="topbar-sub">Warnings for high energy consumption</p>
   </div>
 </div>
+
 <div class="card">
-  <div class="card-title">🔔 All Alerts</div>
-  <p style="color: var(--text-dim);">This page will list all active and past alerts.</p>
+  <div class="card-title">⚠️ All Active Alerts</div>
+  
+  {% if alerts %}
+    <div style="overflow-x: auto;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left; margin-top: 10px;">
+        <thead>
+          <tr style="border-bottom: 1px solid var(--panel-border); color: var(--text-dim); font-size: 12px; text-transform: uppercase;">
+            <th style="padding: 12px 10px;">Date & Time</th>
+            <th style="padding: 12px 10px;">Predicted Usage</th>
+            <th style="padding: 12px 10px;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in alerts %}
+          <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px;">
+            <td style="padding: 14px 10px;">{{ a.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td style="padding: 14px 10px; font-weight: bold; color: var(--rose);">{{ a.predicted_value }} kW</td>
+            <td style="padding: 14px 10px;">
+              <span style="background: rgba(251,113,133,0.1); color: var(--rose); padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+                HIGH USAGE
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="text-align: center; padding: 40px; color: var(--text-dim);">
+      <div style="font-size: 40px; margin-bottom: 10px;">✅</div>
+      No alerts! Energy usage is within normal limits.
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

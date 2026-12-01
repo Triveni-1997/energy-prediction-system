@@ -12,7 +12,6 @@ def create_app():
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     
     db.init_app(app)
-    
     login_manager = LoginManager()
     login_manager.login_view = 'login'
     login_manager.init_app(app)
@@ -30,13 +29,10 @@ def create_app():
     # --- AUTHENTICATION ---
     @app.route('/login', methods=['GET', 'POST'])
     def login():
-        if current_user.is_authenticated:
-            return redirect(url_for('dashboard'))
+        if current_user.is_authenticated: return redirect(url_for('dashboard'))
         if request.method == 'POST':
-            username = request.form.get('username')
-            password = request.form.get('password')
-            user = User.query.filter_by(username=username).first()
-            if user and user.check_password(password):
+            user = User.query.filter_by(username=request.form.get('username')).first()
+            if user and user.check_password(request.form.get('password')):
                 login_user(user)
                 return redirect(url_for('dashboard'))
             flash('Invalid username or password')
@@ -44,16 +40,13 @@ def create_app():
 
     @app.route('/register', methods=['GET', 'POST'])
     def register():
-        if current_user.is_authenticated:
-            return redirect(url_for('dashboard'))
+        if current_user.is_authenticated: return redirect(url_for('dashboard'))
         if request.method == 'POST':
-            username = request.form.get('username')
-            password = request.form.get('password')
-            if User.query.filter_by(username=username).first():
+            if User.query.filter_by(username=request.form.get('username')).first():
                 flash('Username already exists')
             else:
-                new_user = User(username=username)
-                new_user.set_password(password)
+                new_user = User(username=request.form.get('username'))
+                new_user.set_password(request.form.get('password'))
                 db.session.add(new_user)
                 db.session.commit()
                 return redirect(url_for('login'))
@@ -73,12 +66,16 @@ def create_app():
         total_predictions = Prediction.query.count()
         latest_record = Prediction.query.order_by(Prediction.id.desc()).first()
         latest_prediction = f"{latest_record.predicted_value} kW" if latest_record else "No data"
+        
+        # FETCH REAL ALERTS FOR DASHBOARD
+        alerts = Prediction.query.filter(Prediction.predicted_value >= current_user.alert_threshold).order_by(Prediction.id.desc()).limit(3).all()
+        
         dummy_weather = {"temp": 26.9, "humidity": 31, "wind_speed": 3.6, "description": "few clouds"}
         
         return render_template(
             "dashboard.html",
-            weather=dummy_weather, alerts=[], total_predictions=total_predictions,
-            active_alerts=0, latest_prediction=latest_prediction
+            weather=dummy_weather, alerts=alerts, total_predictions=total_predictions,
+            active_alerts=len(alerts), latest_prediction=latest_prediction
         )
 
     @app.route("/predictions")
@@ -91,14 +88,32 @@ def create_app():
         all_predictions = Prediction.query.order_by(Prediction.timestamp.desc()).all()
         return render_template("history.html", predictions=all_predictions)
 
-    # --- MISSING ROUTES ADDED HERE ---
     @app.route("/alerts")
     @login_required
-    def alerts(): return render_template("alerts.html")
+    def alerts_page(): 
+        # FETCH ALL ALERTS
+        all_alerts = Prediction.query.filter(Prediction.predicted_value >= current_user.alert_threshold).order_by(Prediction.id.desc()).all()
+        return render_template("alerts.html", alerts=all_alerts)
 
-    @app.route("/settings")
+    @app.route("/settings", methods=['GET', 'POST'])
     @login_required
-    def settings(): return render_template("settings.html")
+    def settings(): 
+        if request.method == 'POST':
+            # Update Threshold
+            new_threshold = request.form.get('alert_threshold')
+            if new_threshold:
+                current_user.alert_threshold = float(new_threshold)
+            
+            # Update Password (if provided)
+            new_password = request.form.get('new_password')
+            if new_password and len(new_password) > 0:
+                current_user.set_password(new_password)
+                
+            db.session.commit()
+            flash('Settings updated successfully!')
+            return redirect(url_for('settings'))
+            
+        return render_template("settings.html")
 
     # --- APIS ---
     @app.route('/api/weather')
