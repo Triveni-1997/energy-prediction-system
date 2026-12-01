@@ -6,7 +6,7 @@
 <div class="topbar">
   <div>
     <h1>Energy <span>Pulse</span></h1>
-    <p class="topbar-sub">Welcome, {{ current_user.username if current_user else 'User' }}</p>
+    <p class="topbar-sub">Real-time consumption & AI-powered forecasts</p>
   </div>
   <div style="display: flex; gap: 12px; align-items: center;">
     <a href="/dashboard" class="btn btn-ghost">↻ Refresh</a>
@@ -18,28 +18,27 @@
   <!-- Top Metrics Row -->
   <div class="card col-3">
     <div class="card-title">Total Predictions</div>
-    <div class="metric-value">{{ total_predictions | default('0') }}</div>
+    <div class="metric-value">{{ total_predictions }}</div>
   </div>
   <div class="card col-3">
     <div class="card-title" style="color: var(--rose);">Active Alerts</div>
-    <div class="metric-value" style="color: var(--rose);">{{ active_alerts | default('0') }}</div>
+    <div class="metric-value" style="color: var(--rose);">{{ active_alerts }}</div>
   </div>
   <div class="card col-3">
     <div class="card-title">Latest Prediction</div>
-    <div class="metric-value">{{ latest_prediction | default('No data') }}</div>
+    <div class="metric-value">{{ latest_prediction }}</div>
   </div>
   <div class="card col-3">
     <div class="card-title">Weather (Bengaluru)</div>
     <div class="metric-value" style="color: var(--cyan);">
-      {{ weather.temp | default('26.9') }}°<span class="unit">C</span>
+      {{ weather.temp }}°<span class="unit">C</span>
     </div>
   </div>
 
-  <!-- Main Row -->
-  <!-- 1. Prediction Form (Left) -->
+  <!-- Main Row: Form (Left) -->
   <div class="card col-8">
     <div class="card-title">🔮 Predict Next Hour</div>
-    <form id="predictionForm" method="POST" action="/api/predict">
+    <form id="predictionForm">
       <div class="grid" style="gap: 16px; margin-bottom: 16px;">
         <div class="col-6">
           <div class="form-group">
@@ -50,19 +49,19 @@
         <div class="col-6">
           <div class="form-group">
             <label class="form-label">Temperature (°C)</label>
-            <input type="number" step="0.1" class="form-control" name="temp" value="{{ weather.temp | default('22.0') }}" required>
+            <input type="number" step="0.1" class="form-control" name="temp" value="{{ weather.temp }}" required>
           </div>
         </div>
         <div class="col-6">
           <div class="form-group">
             <label class="form-label">Humidity (%)</label>
-            <input type="number" step="1" class="form-control" name="humidity" value="{{ weather.humidity | default('55') }}" required>
+            <input type="number" step="1" class="form-control" name="humidity" value="{{ weather.humidity }}" required>
           </div>
         </div>
         <div class="col-6">
           <div class="form-group">
             <label class="form-label">Wind Speed (m/s)</label>
-            <input type="number" step="0.1" class="form-control" name="wind_speed" value="{{ weather.wind_speed | default('8.0') }}" required>
+            <input type="number" step="0.1" class="form-control" name="wind_speed" value="{{ weather.wind_speed }}" required>
           </div>
         </div>
       </div>
@@ -76,53 +75,52 @@
         </div>
       </div>
       
-      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; justify-content: center;">Generate Prediction</button>
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; justify-content: center;">
+        ⚡ Generate Prediction
+      </button>
     </form>
   </div>
 
-  <!-- 2. Weather & Alerts (Right) -->
+  <!-- Right Column: Weather & Alerts -->
   <div class="col-4" style="display: flex; flex-direction: column; gap: 20px;">
     
-        <!-- Weather Widget -->
-        <div class="card">
-          <div class="card-title" style="display: flex; justify-content: space-between;">
-            <span>☁️ Current Weather</span>
-            <button class="btn btn-ghost" style="padding: 4px 8px; font-size: 10px;">📍 Use My Location</button>
-          </div>
-          
-          <!-- Added ID to the select dropdown -->
-          <select class="form-control" id="citySelector" style="margin-bottom: 16px;">
-            <option value="Bengaluru">Bengaluru</option>
-            <option value="Mumbai">Mumbai</option>
-            <option value="Delhi">Delhi</option>
-          </select>
+    <!-- Weather Widget -->
+    <div class="card">
+      <div class="card-title" style="display: flex; justify-content: space-between;">
+        <span>☁️ Current Weather</span>
+      </div>
+      <select class="form-control" id="citySelector" style="margin-bottom: 16px;">
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Delhi">Delhi</option>
+      </select>
 
-          <div style="display: flex; justify-content: space-between; align-items: flex-end;">
-            <div>
-              <!-- Added IDs to the text elements -->
-              <div class="metric-value" id="weatherTemp" style="color: var(--cyan); font-size: 40px;">
-                {{ weather.temp | default('26.9') }}°<span class="unit">C</span>
-              </div>
-              <div id="weatherDesc" style="font-size: 13px; color: var(--text-dim); margin-top: 4px;">
-                {{ weather.description | default('few clouds') }}
-              </div>
-            </div>
-            <div style="text-align: right; font-size: 12px; color: var(--text-dim);">
-              <div id="weatherHumidity">💧 {{ weather.humidity | default('31') }}%</div>
-              <div id="weatherWind">💨 {{ weather.wind_speed | default('3.6') }} m/s</div>
-            </div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+          <div class="metric-value" id="weatherTemp" style="color: var(--cyan); font-size: 40px;">
+            {{ weather.temp }}°<span class="unit">C</span>
+          </div>
+          <div id="weatherDesc" style="font-size: 13px; color: var(--text-dim); margin-top: 4px;">
+            {{ weather.description }}
           </div>
         </div>
+        <div style="text-align: right; font-size: 12px; color: var(--text-dim);">
+          <div id="weatherHumidity">💧 {{ weather.humidity }}%</div>
+          <div id="weatherWind">💨 {{ weather.wind_speed }} m/s</div>
+        </div>
+      </div>
+    </div>
+
     <!-- Alerts Widget -->
     <div class="card" style="flex-grow: 1;">
       <div class="card-title">⚠️ Recent Alerts</div>
-      {% if alerts and alerts|length > 0 %}
+      {% if alerts %}
         {% for alert in alerts %}
           <div class="alert-item">
             <span class="alert-icon">⚠️</span>
             <div>
-              <strong>{{ alert.title }}</strong><br>
-              {{ alert.message }}
+              <strong style="color: var(--text);">High Usage Detected</strong><br>
+              <span style="color: var(--text-dim);">{{ alert.predicted_value }} kW at {{ alert.timestamp.strftime('%H:%M') }}</span>
             </div>
           </div>
         {% endfor %}
@@ -132,17 +130,15 @@
         </div>
       {% endif %}
     </div>
-
   </div>
 
-  <!-- 3. Chart (Bottom) -->
+  <!-- Bottom Row: Chart -->
   <div class="card col-12">
     <div class="card-title">📈 Consumption — Last 24 Hours</div>
     <div class="chart-box">
       <canvas id="lineChart"></canvas>
     </div>
   </div>
-
 </div>
 {% endblock %}
 
